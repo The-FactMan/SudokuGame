@@ -1,5 +1,5 @@
 const prefix = "sudoku-garden-" + self.registration.scope + "-";
-const version = prefix + "7";
+const version = prefix + "8";
 const files = [
   "./", "./index.html", "./manifest.webmanifest", "./css/sudoku.css",
   "./js/sudoku.js", "./js/storage.js", "./js/stats.js", "./js/garden.js",
@@ -8,7 +8,9 @@ const files = [
   ...[1, 2, 3, 4, 5].map(n => "./assets/garden-" + n + ".webp")
 ];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(version).then(cache => cache.addAll(files)));
+  // 브라우저가 임시로 갖고 있던 옛 파일이 새 캐시에 섞이지 않게 항상 서버에서 받는다.
+  const requests = files.map(file => new Request(file, { cache: "reload" }));
+  event.waitUntil(caches.open(version).then(cache => cache.addAll(requests)));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
