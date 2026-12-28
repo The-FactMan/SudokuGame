@@ -1,25 +1,74 @@
 <!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <title>스도쿠</title>
-    <link rel="stylesheet" href="./css/sudoku.css" />
-    <script src="./js/sudoku.js" defer></script>
-  </head>
-  <body>
-    <div class="level-buttons">
-      <button class="easy-btn">초급</button>
-      <button class="medium-btn">중급</button>
-      <button class="hard-btn">고급</button>
-    </div>
-
-    <div id="current-level">현재 난이도: 없음</div>
-
-    <div id="sudoku-board"></div>
-
-    <div class="buttons">
-      <button id="reset-btn">초기화</button>
-      <button id="show-answer-btn">정답 보기</button>
-    </div>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>스도쿠 정원</title>
+  <meta name="theme-color" content="#515d20">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script defer src="./js/stats.js"></script>
+  <script defer src="./js/garden.js"></script>
+  <script defer src="./js/effects.js"></script>
+  <link rel="stylesheet" href="./css/sudoku.css">
+  <script defer src="./js/puzzle.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/sudoku.js"></script>
+</head>
+<body>
+  <div id="warning" role="alert" hidden><span></span><button id="recover">백업하고 다시 저장</button></div>
+  <main>
+    <section>
+      <div class="toolbar">
+        <h1>스도쿠 정원</h1>
+        <div class="timer"><span data-icon="clock"></span><time>00:00</time>
+          <button id="pause" data-icon="pause" aria-label="일시정지"></button>
+        </div>
+      </div>
+      <nav aria-label="난이도">
+          <button data-level="easy">초급</button>
+          <button data-level="medium">중급</button>
+          <button data-level="hard">고급</button>
+          <button data-level="custom">직접 입력</button>
+          <button id="daily">오늘의 문제</button>
+      </nav>
+      <div id="sudoku-board" aria-label="스도쿠 게임판"></div>
+      <div id="status" role="status"></div>
+    </section>
+    <aside>
+      <img id="garden" alt="">
+      <button id="journal" aria-label="정원 일지와 통계, 업적 보기">
+        <span id="stage"></span><b id="points"></b>
+        <progress id="growth" max="500"></progress>
+      </button>
+      <div class="controls">
+        <div class="tools">
+          <button id="undo" data-icon="undo">되돌리기</button>
+          <button id="erase" data-icon="erase">지우기</button>
+          <button id="memo" data-icon="memo">메모</button>
+          <button id="hint" data-icon="hint"><span>힌트</span><b></b></button>
+        </div>
+        <div id="pad"></div>
+      </div>
+      <button id="new" class="primary">새 게임</button>
+      <div class="secondary">
+        <button id="stats">통계·업적</button>
+        <button id="theme" aria-label="다크 모드" data-icon="moon"></button>
+        <button id="sound">소리</button>
+        <button id="reset-btn" data-icon="reset">초기화</button>
+        <button id="show-answer-btn" data-icon="eye">정답 보기</button>
+      </div>
+    </aside>
+  </main>
+  <p id="offline" role="status"></p>
+  <dialog aria-labelledby="title">
+    <h2 id="title"></h2>
+    <div id="message"></div>
+    <form method="dialog">
+      <button value="cancel" id="cancel">취소</button>
+      <button value="ok" class="primary" id="accept"></button>
+    </form>
+  </dialog>
+</body>
 </html>
