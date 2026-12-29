@@ -401,6 +401,23 @@ dialog textarea { resize: vertical; height: 5em; padding: 6px; border: 1px solid
 .lessons details { border-bottom: 1px solid var(--line); padding: 10px 0; }
 .lessons summary { font-weight: bold; cursor: pointer; }
 .lessons p:last-child { padding: 10px; background: var(--area); border-radius: 9px; }
+dialog:has(.lessons) { width: min(460px, 95%); padding: clamp(14px, 4vw, 26px); }
+.lessons { white-space: normal; }
+.lessons p { margin: 8px 0; }
+.lessons summary small { margin-left: 8px; font-size: 12px; font-weight: 500; }
+.tip-key { display: flex; gap: 8px; font-size: 12px; }
+.tip-key span { padding: 2px 8px; border-radius: 6px; }
+.lessons s { color: var(--error); text-decoration-thickness: 2px; }
+.tip-board { container-type: inline-size; display: grid; grid-template: repeat(var(--rows), 1fr) / repeat(var(--columns), 1fr); aspect-ratio: var(--columns) / var(--rows); width: calc(var(--columns) * 11.11%); min-width: 130px; margin: 10px auto; border: 2px solid var(--ink); color: var(--ink); }
+.tip-board span { display: grid; grid-auto-flow: column; place-content: center; min-width: 0; min-height: 0; border: solid var(--line); border-width: 0 1px 1px 0; font: 18px/1 "Segoe UI", sans-serif; }
+.tip-board .several { gap: .9cqw; font-size: clamp(12px, 3.6cqw, 15px); }
+.tip-board.wide span:nth-child(3n):not(:nth-child(9n)) { border-right: 2px solid var(--ink); }
+.tip-board span:nth-child(n+19):nth-child(-n+27):not(:nth-last-child(-n+9)), .tip-board span:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--ink); }
+.tip-board b { font-weight: 600; }
+.tip-board .blocked { color: var(--soft); background: var(--area); }
+.lessons .reason { background: var(--match); }
+.lessons .answer { background: var(--focus); box-shadow: inset 0 0 0 2px var(--accent); }
+.lessons .answer b { font-weight: 800; }
 .saved button { display: flex; justify-content: space-between; align-items: center; padding: 12px 8px; }
 .saved small { font-size: 13px; }
 .replay-grid { display: grid; border: 1px solid var(--ink); }

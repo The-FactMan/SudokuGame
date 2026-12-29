@@ -538,25 +538,51 @@ $("#inspect").onclick = () => {
   render(false);
 };
 
+// 그림의 칸: 숫자는 이미 놓인 수, "!"는 근거가 되는 칸, "="는 답이 되는 칸, "x"는 들어갈 수 없는 빈칸이다.
+// 후보가 여럿인 칸에서 "-" 뒤의 숫자는 지워지는 후보다.
+const tips = [
+  { level: "시작", name: "많이 채워진 곳부터", rows: ["4 9 2", "3 =5 7", "8 1 6"],
+    rule: "빈칸이 가장 적은 행·열·구역부터 보세요.",
+    example: "이 구역에는 1부터 9까지 중 5만 없어요. 그래서 빈칸은 5예요." },
+  { level: "시작", name: "한 숫자씩 훑기", rows: ["!7 . . . 3 . x x x", ". . 5 . !7 . x 9 x", ". 2 . . . 8 1 =7 4"],
+    rule: "숫자 하나를 정하고, 그 숫자가 이미 있는 행과 열을 지워 보세요.",
+    example: "첫 행과 둘째 행에는 7이 이미 있어요. 오른쪽 구역의 7은 셋째 행에 남은 한 칸뿐이에요." },
+  { level: "초급", name: "이 칸엔 이것뿐", term: "단일 후보",
+    rows: [". . . . !2 . . . .", ". . . . . . . . .", ". . . . !6 . . . .", ". . . !3 . . . . .", "!1 . !4 . =5 . . !8 .",
+      ". . . . . !7 . . .", ". . . . . . . . .", ". . . . !9 . . . .", ". . . . . . . . ."],
+    rule: "빈칸 하나를 고르고 같은 행·열·구역에 있는 숫자를 모두 빼 보세요.",
+    example: "행에 1·4·8, 열에 2·6·9, 구역에 3·7이 있어요. 남는 숫자는 5 하나예요." },
+  { level: "중급", name: "이 숫자는 여기뿐", term: "숨은 단일 후보", rows: ["5 =3-14 2 6 14 9 7 8 14"],
+    rule: "칸이 아니라 숫자를 기준으로, 들어갈 수 있는 자리를 세어 보세요.",
+    example: "첫 빈칸에는 1·3·4가 모두 들어갈 수 있어요. 하지만 다른 두 칸에는 3이 못 들어가니 3은 여기예요." },
+  { level: "고급", name: "이거 아니면 이거", term: "후보 쌍", rows: ["1 !25 3 6 !25 7 8 =4-25 9"],
+    rule: "같은 행·열·구역의 두 칸에 똑같은 후보 두 개만 남았는지 찾아보세요.",
+    example: "두 칸은 2 아니면 5예요. 한쪽이 2면 다른 쪽이 5라서 2와 5는 이 두 칸이 다 써요. 셋째 빈칸에서 2와 5를 지우면 4만 남아요." },
+  { level: "고급", name: "한 줄에 몰린 숫자", term: "구역과 줄의 겹침",
+    rows: ["!26 !268 3 1 =5-6 9 4 57-6 58", "5 1 9 7 8 4 . . .", "4 7 28 . . . 1 . ."],
+    rule: "한 구역에서 어떤 숫자의 자리가 모두 한 줄에 있는지 살펴보세요.",
+    example: "왼쪽 구역의 6은 첫 행의 두 칸 중 하나예요. 어느 쪽이든 첫 행의 6은 정해졌으니, 같은 행의 다른 칸에서 6을 지워요. 거꾸로 한 줄의 6이 모두 한 구역 안에 있으면, 그 구역의 다른 칸에서 6을 지워요." },
+  { level: "습관", name: "막혔을 때",
+    rule: "찍지 말고 위에서부터 차례로 다시 보세요. 이 게임이 내는 9×9 문제는 여기 있는 방법만으로 풀려요.",
+    example: "숫자 하나를 넣을 때마다 같은 행·열·구역부터 다시 보세요. 후보가 헷갈리면 자동 메모로 적어 두면 쌍을 찾기 쉬워요." }
+];
+
+function tipCell(text) {
+  const [, mark, shown, removed = ""] = text.match(/^([!=]?)([\dx.]+)(?:-(\d+))?$/);
+  const type = { "!": "reason", "=": "answer" }[mark] ?? (shown === "x" ? "blocked" : "");
+  const several = shown.length + removed.length > 1;
+  const digits = [...shown + removed].sort().map(n => removed.includes(n) ? `<s>${n}</s>` : `<b>${n}</b>`).join("");
+  return `<span class="${type} ${several ? "several" : ""}">${shown === "." ? "" : shown === "x" ? "×" : digits}</span>`;
+}
+
 $("#guide").onclick = () => {
   const page = document.createElement("div");
   page.className = "lessons";
-  const lessons = [
-    ["초급", "단일 후보", "빈칸의 행과 열, 굵은 테두리 안의 숫자를 지워 보세요. 하나만 남으면 그 칸의 답이에요.",
-      "후보 2·5·6 중 같은 열에 2가 있고 구역에 6이 있으면 5만 남아요."],
-    ["중급", "숨은 단일 후보", "행·열·구역 하나를 고르고 특정 숫자를 넣을 수 있는 자리를 세어 보세요.",
-      "한 행의 세 빈칸 후보가 1·3, 1·4, 1·4라면 3은 첫 칸에만 들어가요."],
-    ["고급", "후보 쌍", "같은 행·열·구역 안에서 두 칸에 똑같은 두 후보만 남으면 다른 칸에서 그 둘을 지울 수 있어요.",
-      "한 행의 두 칸에 2·5만 남았다면, 그 행의 다른 칸에 적힌 2·4·5 중 4가 확정돼요."],
-    ["고급", "구역과 줄의 겹침", "한 구역에서 특정 숫자의 가능한 위치가 모두 같은 줄에 있는지 살펴보세요.",
-      "왼쪽 위 구역에서 6이 첫 행에만 들어갈 수 있다면 첫 행의 다른 구역에서 6을 지워도 돼요."]
-  ];
-  for (const [level, name, rule, example] of lessons) {
-    const card = document.createElement("details");
-    card.open = !page.children.length;
-    card.innerHTML = `<summary>${level} · ${name}</summary><p>${rule}</p><p>예시 · ${example}</p>`;
-    page.append(card);
-  }
+  page.innerHTML = `<p class="tip-key"><span class="reason">근거</span><span class="answer">답</span><span><s>2</s> 지우는 후보</span></p>` +
+    tips.map(({ level, name, term, rows, rule, example }, i) => `<details ${i ? "" : "open"}>
+      <summary>${level} · ${name}${term ? `<small>${term}</small>` : ""}</summary><p>${rule}</p>
+      ${rows ? `<div class="tip-board ${rows[0].split(" ").length > 3 ? "wide" : ""}" aria-hidden="true" style="--columns:${rows[0].split(" ").length};--rows:${rows.length}">${rows.join(" ").split(" ").map(tipCell).join("")}</div>` : ""}
+      <p>${example}</p></details>`).join("");
   promptGame("풀이 가이드", page, "닫기");
 };
 
