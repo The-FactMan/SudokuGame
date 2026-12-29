@@ -1,6 +1,14 @@
 let audioContext;
-function playEffect(enabled, complete = false) {
-  if (!enabled || !window.AudioContext) return;
+function highlightUnits(cells, units) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const i of new Set(units.flat())) {
+    cells[i].animate([{}, { backgroundColor: "#9bb95599" }, {}], 650);
+  }
+}
+
+function playEffect(game, complete = false) {
+  const { volume, inputSound, winSound } = game.preferences;
+  if (!game.sound || !volume || !(complete ? winSound : inputSound) || !window.AudioContext) return;
   audioContext ??= new AudioContext();
   const context = audioContext;
   if (context.state === "suspended") context.resume();
@@ -11,7 +19,7 @@ function playEffect(enabled, complete = false) {
     const gain = context.createGain();
     const end = now + (complete ? 0.85 : 0.055);
     tone.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.setValueAtTime(0.045 * volume / 80, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, end);
     tone.connect(gain).connect(context.destination);
     tone.start(now);

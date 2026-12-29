@@ -22,6 +22,7 @@
     <section>
       <div class="toolbar">
         <h1>스도쿠 정원</h1>
+        <span id="mistakes" role="status"></span>
         <div class="timer"><span data-icon="clock"></span><time>00:00</time>
           <button id="pause" data-icon="pause" aria-label="일시정지"></button>
         </div>
@@ -34,14 +35,27 @@
           <button id="daily">오늘의 문제</button>
       </nav>
       <div id="sudoku-board" aria-label="스도쿠 게임판"></div>
+      <div id="progress"><span></span><progress></progress></div>
       <div id="status" role="status"></div>
+      <div class="study">
+        <button id="guide">풀이 가이드</button>
+        <button id="inspect" aria-pressed="false">메모 검사</button>
+        <button id="review" disabled>복기</button>
+        <button id="resume">이어하기</button>
+      </div>
     </section>
     <aside>
-      <img id="garden" alt="">
-      <button id="journal" aria-label="정원 일지와 통계, 업적 보기">
+      <div id="garden"><img alt=""><div class="items"></div></div>
+      <button id="journal" aria-label="정원 일지 열기">
         <span id="stage"></span><b id="points"></b>
         <progress id="growth" max="500"></progress>
       </button>
+      <div class="helpers">
+        <button id="pin" aria-pressed="false">숫자 고정</button>
+        <button id="auto-notes">자동 메모</button>
+        <button id="clear-notes">메모 전체 삭제</button>
+        <button id="shortcuts">단축키</button>
+      </div>
       <div class="controls">
         <div class="tools">
           <button id="undo" data-icon="undo">되돌리기</button>
@@ -51,7 +65,11 @@
         </div>
         <div id="pad"></div>
       </div>
-      <button id="new" class="primary">새 게임</button>
+      <div class="game-actions">
+        <button id="focus" aria-pressed="false">집중 모드</button>
+        <button id="new" class="primary">새 게임</button>
+        <button id="settings">설정</button>
+      </div>
       <div class="secondary">
         <button id="stats">통계·업적</button>
         <button id="theme" aria-label="다크 모드" data-icon="moon"></button>
@@ -62,6 +80,34 @@
     </aside>
   </main>
   <p id="offline" role="status"></p>
+  <template id="workshop">
+    <div class="workshop">
+      <div class="scene">
+        <div class="scene-head"><b></b><span></span></div>
+        <div class="ground"><img alt=""><div class="items" role="group" aria-label="정원 배치 영역"></div></div>
+        <div class="scene-tools">
+          <button id="put-away">선택 해제</button>
+          <button id="remove-item">회수</button>
+          <button id="photo">사진 저장</button>
+        </div>
+        <p role="status"></p>
+      </div>
+      <div class="inventory">
+        <div class="shelf-tabs"><button>식물</button><button>장식품</button><button>상점</button></div>
+        <div class="shelf"></div>
+      </div>
+    </div>
+  </template>
+  <template id="mode-menu">
+    <div class="modes">
+      <button data-mode="classic">클래식<small>기본 9×9</small></button>
+      <button data-mode="practice">연습<small>실수와 힌트 무제한</small></button>
+      <button data-mode="expert">전문가<small>고급 · 힌트 없이</small></button>
+      <button data-mode="timed">타임어택<small>5분 · 10분 · 15분</small></button>
+      <button data-mode="mini">미니 6×6<small>숫자 1부터 6까지</small></button>
+      <button data-mode="friend">친구 대결<small>같은 문제로 겨루기</small></button>
+    </div>
+  </template>
   <dialog aria-labelledby="title">
     <h2 id="title"></h2>
     <div id="message"></div>

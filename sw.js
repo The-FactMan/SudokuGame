@@ -1,11 +1,13 @@
 const prefix = "sudoku-garden-" + self.registration.scope + "-";
-const version = prefix + "8";
+const version = prefix + "18";
 const files = [
   "./", "./index.html", "./manifest.webmanifest", "./css/sudoku.css",
   "./js/sudoku.js", "./js/storage.js", "./js/stats.js", "./js/garden.js",
   "./js/effects.js", "./js/puzzle.js", "./assets/book.webp",
-  "./assets/icon-192.png", "./assets/icon-512.png",
-  ...[1, 2, 3, 4, 5].map(n => "./assets/garden-" + n + ".webp")
+  "./assets/book-cherry.webp", "./assets/book-forest.webp", "./assets/book-night.webp",
+  "./assets/garden-items.webp", "./assets/mission-plants.webp", "./assets/icon-192.png", "./assets/icon-512.png",
+  ...Array.from({ length: 25 }, (_, i) => "./assets/garden-" + (i + 1) + ".webp"),
+  ...Array.from({ length: 20 }, (_, i) => "./assets/plant-" + (i + 1) + ".webp")
 ];
 self.addEventListener("install", event => {
   // 브라우저가 임시로 갖고 있던 옛 파일이 새 캐시에 섞이지 않게 항상 서버에서 받는다.
