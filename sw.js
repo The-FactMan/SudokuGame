@@ -1,5 +1,5 @@
 const prefix = "sudoku-garden-" + self.registration.scope + "-";
-const version = prefix + "19";
+const version = prefix + "20";
 const files = [
   "./", "./index.html", "./manifest.webmanifest", "./css/sudoku.css",
   "./js/sudoku.js", "./js/storage.js", "./js/stats.js", "./js/garden.js",

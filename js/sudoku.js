@@ -579,7 +579,7 @@ $("#guide").onclick = () => {
   const page = document.createElement("div");
   page.className = "lessons";
   page.innerHTML = `<p class="tip-key"><span class="reason">근거</span><span class="answer">답</span><span><s>2</s> 지우는 후보</span></p>` +
-    tips.map(({ level, name, term, rows, rule, example }, i) => `<details ${i ? "" : "open"}>
+    tips.map(({ level, name, term, rows, rule, example }) => `<details>
       <summary>${level} · ${name}${term ? `<small>${term}</small>` : ""}</summary><p>${rule}</p>
       ${rows ? `<div class="tip-board ${rows[0].split(" ").length > 3 ? "wide" : ""}" aria-hidden="true" style="--columns:${rows[0].split(" ").length};--rows:${rows.length}">${rows.join(" ").split(" ").map(tipCell).join("")}</div>` : ""}
       <p>${example}</p></details>`).join("");

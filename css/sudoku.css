@@ -402,6 +402,8 @@ dialog textarea { resize: vertical; height: 5em; padding: 6px; border: 1px solid
 .lessons summary { font-weight: bold; cursor: pointer; }
 .lessons p:last-child { padding: 10px; background: var(--area); border-radius: 9px; }
 dialog:has(.lessons) { width: min(460px, 95%); padding: clamp(14px, 4vw, 26px); }
+/* 팁 제목 7개가 스크롤 없이 한눈에 보이게 창 높이를 넉넉히 쓴다. */
+dialog:has(.lessons) #message { max-height: calc(100vh - 200px); }
 .lessons { white-space: normal; }
 .lessons p { margin: 8px 0; }
 .lessons summary small { margin-left: 8px; font-size: 12px; font-weight: 500; }
