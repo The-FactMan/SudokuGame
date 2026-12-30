@@ -19,7 +19,7 @@
   --accent: #8be3d1;
   --line: #d4cd9677;
   --area: #b2cb6630;
-  --focus: #796124;
+  --focus: #5e4a17;
   --match: #67723d;
   --error: #ff9d8f;
   --paper: #303120;
@@ -107,9 +107,9 @@ nav [aria-pressed=true], .tools #memo[aria-pressed=true] { background: #56651e; 
   border-bottom: 2px solid var(--ink);
 }
 .cell.given { color: #30281f; font-weight: 700; }
-.cell.correct { color: var(--correct, #2257c5); }
-.cell.hinted { color: var(--hinted, #287a35); text-decoration: underline dotted; }
-.notes { color: #747474; }
+.cell.correct { color: var(--correct, #1e50b8); }
+.cell.hinted { color: var(--hinted, #1b6029); text-decoration: underline dotted; }
+.notes { color: #595959; }
 .dark .cell.given { color: var(--ink); }
 .dark .cell.correct { color: var(--correct, #a8ceff); }
 .dark .cell.hinted { color: var(--hinted, #a6f9a0); }
@@ -117,7 +117,7 @@ nav [aria-pressed=true], .tools #memo[aria-pressed=true] { background: #56651e; 
 .area { background: var(--area); }
 .match { background: var(--match); }
 .cell.selected { background: var(--focus); box-shadow: inset 0 0 0 2px var(--accent); }
-.cell.invalid { color: #c62828; text-decoration: underline; }
+.cell.invalid { color: #a91b1b; text-decoration: underline; }
 .dark .cell.invalid { color: var(--error); background: #5c1f18; }
 .notes { display: grid; grid-template-columns: repeat(3, 1fr); font: 600 3cqw/1.1 "Segoe UI", sans-serif; }
 
@@ -480,7 +480,7 @@ dialog:has(.lessons) #message { max-height: calc(100vh - 200px); }
 [data-hinted=pink] { --hinted: #a32b69; }
 [data-selection=mint] { --focus: #a4edcc; }
 [data-selection=sky] { --focus: #afdafa; }
-.dark[data-correct=purple] { --correct: #dfb5ff; }
+.dark[data-correct=purple] { --correct: #e4c0ff; }
 .dark[data-correct=teal] { --correct: #72e4ed; }
 .dark[data-hinted=orange] { --hinted: #ffbe7b; }
 .dark[data-hinted=pink] { --hinted: #ffb1d8; }
