@@ -231,7 +231,7 @@ function render(save = true) {
   const errors = checking ? invalidNotes(values, answer, notes) : [];
   const errorCount = errors.reduce((sum, note) => sum + note.length, 0);
   $("#inspect").setAttribute("aria-pressed", checking);
-  $("#review").disabled = !locked || !game.events.length;
+  $("#review").hidden = $("#review").disabled = !locked || !game.events.length;
   $("#resume").textContent = "이어하기" + (game.slots.length ? " " + game.slots.length : "");
   $("h1").textContent = game.mode === "classic" ? "스도쿠 정원" : modeNames[game.mode];
   const lastChance = !locked && game.mistakes === limit - 1;
@@ -250,6 +250,8 @@ function render(save = true) {
   $("#theme").innerHTML = icon(dark ? "sun" : "moon");
   $("#theme").setAttribute("aria-pressed", dark);
   levels.forEach(button => button.setAttribute("aria-pressed", !game.dailyDate && !["mini", "expert", "friend"].includes(game.mode) && button.dataset.level === level));
+  const levelButton = Array.from(levels).find(button => button.dataset.level === level);
+  $("#level-menu").textContent = levelButton.getAttribute("aria-pressed") === "true" ? levelButton.textContent : "난이도";
   $("#daily").setAttribute("aria-pressed", !!game.dailyDate);
   $("#daily").textContent = game.dailyDate && game.dailyDate !== dayKey() ? game.dailyDate.slice(5) + " 문제" : "오늘의 문제";
   $("#sound").textContent = game.sound ? "소리 켬" : "소리 끔";
@@ -261,7 +263,8 @@ function render(save = true) {
   $("#memo").disabled = $("#pause").disabled = $("#show-answer-btn").disabled = locked;
   discardEmptyMoves();
   $("#undo").disabled = locked || !moves.length;
-  $("#auto-notes").disabled = locked || !values.includes(0);
+  $("#auto-notes").hidden = game.mode !== "practice";
+  $("#auto-notes").disabled = game.mode !== "practice" || locked || !values.includes(0);
   $("#clear-notes").disabled = locked || !notes.some(Boolean);
   $("#pin").disabled = locked;
   const counts = Array(10).fill(0);
@@ -285,7 +288,7 @@ function render(save = true) {
   $("#pin").textContent = pinned ? pinned + " 고정 중" : pinMode ? "숫자 선택" : "숫자 고정";
   const remaining = hintLimit(game) - game.hintsUsed;
   const usedUp = answer && remaining <= 0;
-  $("#hint span").textContent = usedUp ? (hintLimit(game) ? "다 씀" : "힌트 없음") : "힌트";
+  $("#hint span").textContent = usedUp ? (hintLimit(game) ? "힌트 소진" : "힌트 없음") : "힌트";
   $("#hint b").textContent = remaining === Infinity ? "∞" : remaining;
   $("#hint b").hidden = !answer || usedUp;
   $("#hint").setAttribute("aria-label", !answer ? "힌트" : remaining === Infinity ? "힌트 무제한" : usedUp ? $("#hint span").textContent : `힌트 ${remaining}회 남음`);
@@ -299,9 +302,9 @@ function render(save = true) {
       return;
     }
     const left = size - counts[n];
-    const label = !answer ? "" : left ? left + "개" : "완료";
+    const label = !answer ? "" : left ? left + " 남음" : "완료";
     key.querySelector("small").textContent = label;
-    key.setAttribute("aria-label", !answer ? String(n) : n + (left ? " " + label + " 남음" : " 완료"));
+    key.setAttribute("aria-label", !answer ? String(n) : n + (left ? " " + left + "개 남음" : " 완료"));
     key.disabled = locked || (!pinMode && fixed) || !left;
     key.classList.toggle("done", !left);
     key.classList.toggle("active", (pinned || values[selected]) === n);
@@ -339,7 +342,7 @@ function render(save = true) {
     checking ? (errorCount ? `충돌 후보 ${errorCount}개 · 취소선을 확인하세요.` : "확정 숫자와 겹치는 메모가 없어요.") :
     conflict ? (answer ? "빨간 밑줄이 있는 숫자를 고쳐 주세요." : "밑줄 친 숫자가 겹칩니다.") :
     phase === "revealed" ? "정답을 보고 있습니다." : phase === "won" ? "풀이 완료" :
-    pinMode ? (pinned ? `빈칸에 숫자 ${pinned} 입력 중 · 고정 버튼으로 해제` : "고정할 숫자를 선택하세요.") :
+    pinMode ? (pinned ? `빈칸에 숫자 ${pinned} 입력 중 · 숫자 고정 해제 가능` : "고정할 숫자를 선택하세요.") :
     !answer ? "직접 입력에서는 힌트를 쓸 수 없습니다." :
     clues[selected] ? "처음부터 있던 숫자라 힌트를 쓸 수 없습니다." :
     game.stats.finished.includes(id) ? "이미 완료한 문제라 보상과 기록이 없습니다." :
@@ -464,7 +467,9 @@ function replaceNotes(notes) {
   game.notes = notes;
   render();
 }
-$("#auto-notes").onclick = () => replaceNotes(candidateNotes(game.values, answer));
+$("#auto-notes").onclick = () => {
+  if (game.mode === "practice") replaceNotes(candidateNotes(game.values, answer));
+};
 $("#clear-notes").onclick = () => replaceNotes(Array(game.values.length).fill(""));
 $("#pin").onclick = () => {
   pinMode = !pinMode;
@@ -493,12 +498,12 @@ $("#hint").onclick = () => {
       game.stats.dailyHintsUsed = game.hintsUsed;
     }
     render();
-    promptGame("풀이 도우미", explainCell(game.values, answer, selected), "정답 채우기",
+    promptGame("풀이 도우미", explainCell(game.values, answer, selected), "이 칸 정답 보기",
       () => enter(answer[selected], true));
-    $("#cancel").textContent = "직접 풀기";
+    $("#cancel").textContent = "직접 풀어볼게요";
   };
   if (game.mode === "practice") show();
-  else promptGame("힌트를 사용할까요?", "풀이 근거를 열면 힌트 1회를 사용하고 최고 기록에서 제외됩니다. 정답은 직접 입력할 수도 있어요.", "근거 보기", show);
+  else promptGame("힌트를 사용할까요?", "풀이 근거를 열면 힌트 1회를 사용하고 최고 기록에서 제외됩니다. 정답은 직접 입력할 수도 있어요.", "풀이 방법 보기", show);
 };
 $("#focus").onclick = () => {
   game.preferences.focus = !game.preferences.focus;
@@ -519,8 +524,8 @@ $("#show-answer-btn").onclick = () => {
     promptGame("입력 확인", "풀 수 있는 문제인지 입력한 숫자를 확인해 주세요.", "확인");
     return;
   }
-  promptGame("정답을 볼까요?", answer ? "입력한 숫자를 정답으로 바꾸고 이번 판을 종료합니다." :
-    "입력한 숫자를 바탕으로 가능한 풀이 하나를 표시합니다.", "정답 보기", () => {
+  promptGame("전체 정답을 볼까요?", answer ? "입력한 숫자를 정답으로 바꾸고 이번 판을 종료합니다." :
+    "입력한 숫자를 바탕으로 가능한 풀이 하나를 표시합니다.", "전체 정답 보기", () => {
     if (game.level !== "custom") {
       const id = puzzleId(game.clues);
       if (!game.stats.revealed.includes(id)) game.stats.revealed.push(id);
@@ -564,7 +569,7 @@ const tips = [
     example: "왼쪽 구역의 6은 첫 행의 두 칸 중 하나예요. 어느 쪽이든 첫 행의 6은 정해졌으니, 같은 행의 다른 칸에서 6을 지워요. 거꾸로 한 줄의 6이 모두 한 구역 안에 있으면, 그 구역의 다른 칸에서 6을 지워요." },
   { level: "습관", name: "막혔을 때",
     rule: "찍지 말고 위에서부터 차례로 다시 보세요. 이 게임이 내는 9×9 문제는 여기 있는 방법만으로 풀려요.",
-    example: "숫자 하나를 넣을 때마다 같은 행·열·구역부터 다시 보세요. 후보가 헷갈리면 자동 메모로 적어 두면 쌍을 찾기 쉬워요." }
+    example: "숫자 하나를 넣을 때마다 같은 행·열·구역부터 다시 보세요. 후보가 헷갈리면 메모로 적어 두세요. 쌍을 찾기 쉬워요. 연습 모드에서는 자동 메모도 쓸 수 있어요." }
 ];
 
 function tipCell(text) {
@@ -575,11 +580,39 @@ function tipCell(text) {
   return `<span class="${type} ${several ? "several" : ""}">${shown === "." ? "" : shown === "x" ? "×" : digits}</span>`;
 }
 
+// 메뉴에서도 원래 버튼의 활성 상태와 게임 규칙을 그대로 사용한다.
+function openControlMenu(title, controls) {
+  const menu = document.createElement("div");
+  menu.className = "control-menu";
+  for (const control of controls) {
+    if (control.hidden) continue;
+    const button = document.createElement("button");
+    button.textContent = control.textContent;
+    button.disabled = control.disabled;
+    const pressed = control.getAttribute("aria-pressed");
+    if (pressed !== null) button.setAttribute("aria-pressed", pressed);
+    if (control.id === "pin" && pinMode) button.textContent = "숫자 고정 해제";
+    if (control.id === "inspect" && checking) button.textContent = "메모 검사 끄기";
+    if (control.id === "show-answer-btn") button.className = "reveal";
+    button.onclick = () => {
+      dialog.close();
+      control.click();
+    };
+    menu.append(button);
+  }
+  promptGame(title, menu, "닫기");
+}
+
+$("#level-menu").onclick = () => openControlMenu("난이도 선택", levels);
+$("#more").onclick = () => openControlMenu("더보기",
+  ["guide", "inspect", "pin", "auto-notes", "clear-notes", "resume", "focus", "reset-btn", "show-answer-btn"]
+    .map(id => document.getElementById(id)));
+
 $("#guide").onclick = () => {
   const page = document.createElement("div");
   page.className = "lessons";
   page.innerHTML = `<p class="tip-key"><span class="reason">근거</span><span class="answer">답</span><span><s>2</s> 지우는 후보</span></p>` +
-    tips.map(({ level, name, term, rows, rule, example }) => `<details>
+    tips.map(({ level, name, term, rows, rule, example }) => `<details name="guide-tip">
       <summary>${level} · ${name}${term ? `<small>${term}</small>` : ""}</summary><p>${rule}</p>
       ${rows ? `<div class="tip-board ${rows[0].split(" ").length > 3 ? "wide" : ""}" aria-hidden="true" style="--columns:${rows[0].split(" ").length};--rows:${rows.length}">${rows.join(" ").split(" ").map(tipCell).join("")}</div>` : ""}
       <p>${example}</p></details>`).join("");

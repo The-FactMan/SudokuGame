@@ -340,11 +340,12 @@ dialog:has(.backups, .comparison, .replay) .petal { display: none; }
   /* 안내문이 나타날 때 아래 숫자 버튼이 밀리지 않게 한 줄을 비워 둔다. */
   #status { min-height: 20px; line-height: 20px; }
   aside { display: flex; flex-direction: column; gap: 2cqw; }
-  .tools { display: flex; justify-content: space-between; font-size: 3.6cqw; }
-  .tools button { padding: 2cqw 1.3cqw; }
+  .tools { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.15fr; font-size: 3.5cqw; }
+  .tools #memo, .tools #hint { order: 0; }
+  .tools button { padding: 1cqw 0; justify-content: center; gap: .6cqw; }
   #hint b:not([hidden]) { margin: 0; }
   #pad { grid-template-columns: repeat(9,1fr); font-size: 6cqw; height: 15cqw; }
-  #pad small:not(:empty) { font-size: max(10px,3cqw); }
+  #pad small:not(:empty) { font-size: clamp(10px, 2.8cqw, 13px); white-space: nowrap; }
   #new { font-size: 5cqw; min-height: 44px; border-radius: 6cqw; }
   .secondary { font-size: 3.5cqw; }
   .secondary button { min-height: 10cqw; }
@@ -385,6 +386,17 @@ dialog textarea { resize: vertical; height: 5em; padding: 6px; border: 1px solid
   #pad:has(button[hidden]) { grid-template-columns: repeat(6, 1fr); }
 }
 
+#level-menu, #more { display: none; }
+.control-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.control-menu button {
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--key);
+}
+.control-menu [aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.control-menu .reveal { color: var(--error); }
+.control-menu .reveal:last-child:nth-child(odd) { grid-column: span 2; }
 .study, .steps { display: flex; gap: 5px; }
 .study { margin-top: .6cqw; font-size: clamp(12px, 1.1cqw, 16px); }
 #status { min-height: 1.5em; }
@@ -432,6 +444,12 @@ dialog:has(.lessons) #message { max-height: calc(100vh - 200px); }
 .steps button { font-size: 14px; }
 @media (max-width: 800px), (max-height: 530px), (orientation: portrait) and (max-width: 1100px) {
   .study { margin: 1cqw 0 2cqw; font-size: 3.5cqw; }
+  nav [data-level], .helpers, .secondary, #focus, .study button:not(#review), .study:has(#review[hidden]) { display: none; }
+  nav #level-menu, .game-actions #more { display: block; }
+  nav #level-menu::after { content: " ▾"; }
+  nav button { padding-inline: 4cqw; }
+  #sudoku-board + #progress { margin-inline: 1cqw; }
+  .tools #hint:has(b[hidden]) svg { display: none; }
 }
 
 [data-theme=cherry] {
