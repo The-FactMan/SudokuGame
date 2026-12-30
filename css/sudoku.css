@@ -170,7 +170,6 @@ nav [aria-pressed=true], .tools #memo[aria-pressed=true] { background: #56651e; 
   line-height: 1;
 }
 #pad { grid-template-columns: repeat(3, 1fr); font: bold 2.25cqw/1 var(--hand); }
-#pad small:not(:empty) { display: block; margin-top: .25em; font: 600 max(11px,.95cqw)/1.1 "Malgun Gothic",sans-serif; }
 #pad button.done { opacity: .65; background: var(--area); }
 #pad .active { background: var(--match); }
 .primary, #new { background: linear-gradient(120deg,#79872f,#495710); color: #fffceb; }
@@ -345,7 +344,6 @@ dialog:has(.backups, .comparison, .replay) .petal { display: none; }
   .tools button { padding: 1cqw 0; justify-content: center; gap: .6cqw; }
   #hint b:not([hidden]) { margin: 0; }
   #pad { grid-template-columns: repeat(9,1fr); font-size: 6cqw; height: 15cqw; }
-  #pad small:not(:empty) { font-size: clamp(10px, 2.8cqw, 13px); white-space: nowrap; }
   #new { font-size: 5cqw; min-height: 44px; border-radius: 6cqw; }
   .secondary { font-size: 3.5cqw; }
   .secondary button { min-height: 10cqw; }

@@ -193,7 +193,6 @@ function addCell(i) {
 const keys = digits.map(n => {
   const key = document.createElement("button");
   key.textContent = n;
-  key.append(document.createElement("small"));
   key.onclick = () => {
     if (!pinMode) return enter(n);
     pinned = pinned === n ? 0 : n;
@@ -302,8 +301,6 @@ function render(save = true) {
       return;
     }
     const left = size - counts[n];
-    const label = !answer ? "" : left ? left + " 남음" : "완료";
-    key.querySelector("small").textContent = label;
     key.setAttribute("aria-label", !answer ? String(n) : n + (left ? " " + left + "개 남음" : " 완료"));
     key.disabled = locked || (!pinMode && fixed) || !left;
     key.classList.toggle("done", !left);
