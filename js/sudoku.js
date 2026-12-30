@@ -169,6 +169,7 @@ function newGame(level, restart = false, dailyDate = "", mode = "classic", chall
     stats: game?.stats ?? emptyStats(), sound: game?.sound ?? true,
     level, clues, values: clues.slice(), notes: Array(clues.length).fill(""),
     hintsUsed: restart ? game.hintsUsed : dailyUsed,
+    openedHints: restart ? game.openedHints : [],
     mistakes: 0, hinted: [],
     phase: "playing", elapsed: 0,
     // 같은 문제를 초기화해도 플레이 판수는 한 번만 센다.
@@ -286,12 +287,13 @@ function render(save = true) {
   $("#pin").setAttribute("aria-pressed", pinMode);
   $("#pin").textContent = pinned ? pinned + " 고정 중" : pinMode ? "숫자 선택" : "숫자 고정";
   const remaining = hintLimit(game) - game.hintsUsed;
+  const reopen = game.openedHints.includes(selected) && !values[selected];
   const usedUp = answer && remaining <= 0;
-  $("#hint span").textContent = usedUp ? (hintLimit(game) ? "힌트 소진" : "힌트 없음") : "힌트";
+  $("#hint span").textContent = reopen ? "다시 보기" : usedUp ? (hintLimit(game) ? "힌트 소진" : "힌트 없음") : "힌트";
   $("#hint b").textContent = remaining === Infinity ? "∞" : remaining;
-  $("#hint b").hidden = !answer || usedUp;
-  $("#hint").setAttribute("aria-label", !answer ? "힌트" : remaining === Infinity ? "힌트 무제한" : usedUp ? $("#hint span").textContent : `힌트 ${remaining}회 남음`);
-  $("#hint").disabled = fixed || !answer || remaining <= 0 || !!values[selected];
+  $("#hint b").hidden = !answer || usedUp || reopen;
+  $("#hint").setAttribute("aria-label", !answer ? "힌트" : reopen ? "힌트 다시 보기, 횟수 차감 없음" : remaining === Infinity ? "힌트 무제한" : usedUp ? $("#hint span").textContent : `힌트 ${remaining}회 남음`);
+  $("#hint").disabled = fixed || !answer || (remaining <= 0 && !reopen) || !!values[selected];
   $("#erase").disabled = fixed || !(values[selected] || notes[selected]);
   keys.forEach((key, i) => {
     const n = i + 1;
@@ -484,22 +486,27 @@ $("#shortcuts").onclick = () => promptGame("단축키",
   "숫자 1~" + layout.size + " · 입력 또는 고정 숫자 선택\n방향키 · 칸 이동\nDelete / Backspace · 지우기\nM · 메모 전환\nH · 힌트\nCtrl + Z / ⌘ + Z · 되돌리기\nP · 일시정지 또는 계속하기\nEsc · 숫자 고정 해제", "닫기");
 $("#erase").onclick = () => enter(0);
 $("#hint").onclick = () => {
-  if (!answer || game.hintsUsed >= hintLimit(game)) return;
+  const reopen = game.openedHints.includes(selected);
+  if (!answer || (!reopen && game.hintsUsed >= hintLimit(game))) return;
   const show = () => {
     if (expired()) return;
-    beginAttempt(game);
-    game.assisted = true;
-    game.hintsUsed++;
-    if (game.dailyDate) {
-      game.stats.lastHintDate = game.dailyDate;
-      game.stats.dailyHintsUsed = game.hintsUsed;
+    // 이미 횟수를 쓴 칸은 풀이 방법을 다시 열어도 차감하지 않는다.
+    if (!reopen) {
+      beginAttempt(game);
+      game.assisted = true;
+      game.hintsUsed++;
+      game.openedHints.push(selected);
+      if (game.dailyDate) {
+        game.stats.lastHintDate = game.dailyDate;
+        game.stats.dailyHintsUsed = game.hintsUsed;
+      }
+      render();
     }
-    render();
     promptGame("풀이 도우미", explainCell(game.values, answer, selected), "이 칸 정답 보기",
       () => enter(answer[selected], true));
     $("#cancel").textContent = "직접 풀어볼게요";
   };
-  if (game.mode === "practice") show();
+  if (reopen || game.mode === "practice") show();
   else promptGame("힌트를 사용할까요?", "풀이 근거를 열면 힌트 1회를 사용하고 최고 기록에서 제외됩니다. 정답은 직접 입력할 수도 있어요.", "풀이 방법 보기", show);
 };
 $("#focus").onclick = () => {

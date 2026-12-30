@@ -266,3 +266,17 @@ test("연못과 돌길은 다른 물건보다 뒤에, 나머지는 아래에 놓
   assert.ok(depth(40, 1) < depth(0, 0.3));
   assert.ok(depth(32, 0.5) < depth(33, 0.6));
 });
+
+test("힌트를 연 칸을 저장하고 이전 저장판과 잘못된 칸 번호를 구분한다", () => {
+  const { context, game } = setup();
+  const old = context.validateSave(game);
+  assert.equal(old.openedHints.length, 0);
+  const blank = old.clues.indexOf(0);
+  Object.assign(old, { hintsUsed: 1, assisted: true, openedHints: [blank] });
+  const text = context.backupFile(old);
+  assert.equal(context.readBackup(text).openedHints[0], blank);
+  const broken = openedHints => context.backupFile({ ...old, openedHints });
+  assert.throws(() => context.readBackup(broken([old.clues.findIndex(Boolean)])));
+  assert.throws(() => context.readBackup(broken([81])));
+  assert.throws(() => context.readBackup(broken([blank, old.clues.lastIndexOf(0)])));
+});

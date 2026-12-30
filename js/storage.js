@@ -200,6 +200,8 @@ function validateSave(data) {
       data.stats.dailyHintsUsed > hintLimits.medium) throw new Error("힌트 횟수 오류");
   data.mistakes ??= 0;
   data.hinted ??= [];
+  // 이전 저장판에는 어느 칸의 힌트를 열었는지 남아 있지 않다.
+  data.openedHints ??= [];
   const limit = mistakeLimit(data);
   // 종료 직전에 탭을 닫으면 마지막 시계 갱신보다 저장이 먼저 일어날 수 있다.
   const timedOut = data.elapsed >= timeLimit(data);
@@ -207,7 +209,10 @@ function validateSave(data) {
   if (!Number.isInteger(data.mistakes) || data.mistakes < 0 || data.mistakes > limit ||
       (data.phase === "lost") !== ((limit > 0 && data.mistakes === limit) || timedOut) ||
       !Array.isArray(data.hinted) || data.hinted.length > data.hintsUsed ||
-      !data.hinted.every(i => Number.isInteger(i) && !data.clues[i] && data.values[i])) {
+      !data.hinted.every(i => Number.isInteger(i) && !data.clues[i] && data.values[i]) ||
+      !Array.isArray(data.openedHints) || data.openedHints.length > data.hintsUsed ||
+      new Set(data.openedHints).size !== data.openedHints.length ||
+      !data.openedHints.every(i => Number.isInteger(i) && data.clues[i] === 0)) {
     throw new Error("실수 횟수 또는 힌트 위치 오류");
   }
   data.sound ??= true;
